@@ -1,0 +1,40 @@
+---
+- hosts: all
+  become: true
+
+  tasks:
+
+    - name: Create /backups directory
+      file:
+        path: /backups
+        state: directory
+        mode: '0700'
+
+
+    - name: Generate Timestamp
+      command: date +%F_%H-%M-%S
+      register: backup_date
+      changed_when: false
+
+
+    - name: Archive /etc and /var/www
+      archive:
+        path:
+          - /etc
+          - /var/www
+
+        dest: "/backups/system_backup_{{ backup_date.stdout }}.tar.gz"
+        format: gz
+
+    - name: List Backup Directory Contents
+      command: ls -lh /backups
+      register: backup_listing
+      changed_when: false
+
+
+    - name: Display Backup Listing
+      debug:
+        var: backup_listing.stdout_lines
+
+
+

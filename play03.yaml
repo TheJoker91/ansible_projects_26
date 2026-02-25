@@ -1,0 +1,63 @@
+---
+- hosts: all
+  become: true
+
+  tasks:
+
+  # Debian/ Ubuntu tasks
+  
+  - name: Update apt package index
+    apt:
+      update_cache: true
+    when: ansible_facts['os_family'] == "Debian"
+
+  - name: Upgrade all apt packages
+    apt:
+      upgrade: dist
+      autoremove: true
+    when: ansible_facts['os_family'] == "Debian"
+
+  - name: Install unattended-upgrades
+    apt:
+      name: unattended-upgrades
+      state: present
+    when: ansible_facts['os_family'] == "Debian"
+
+  - name: List upgradable packages (Debian)
+    command: apt list --upgradable
+    register: debian_upgrades
+    changed_when: false
+    when: ansible_facts['os_family'] == "Debian"
+
+  - name: Show upgradable packages output (Debian)
+    debug:
+      var: debian_upgrades.stdout_lines
+    when: ansible_facts['os_family'] == "Debian"
+
+
+
+  # RHEL/ CentOS Tasks
+
+
+  - name: Check for security updates (YUM)
+    command: yum updateinfo security
+    register: yum_security
+    changed_when: false
+    when: ansible_facts['os_family'] == "RedHat"
+
+  - name: Update all packages (YUM)
+    yum:
+      name: '*'
+      state: latest
+    when: ansible_facts['os_family'] == "RedHat"
+
+  - name: Check for available updates (YUM)
+    command: yum check-update
+    register: yum_updates
+    changed_when: false
+    when: ansible_facts['os_family'] == "RedHat"
+
+  - name: Show available updates output (YUM)
+    debug:
+      var: yum_updates.stdout_lines
+    when: ansible_facts['os_family'] == "RedHat"

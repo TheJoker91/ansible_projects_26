@@ -1,0 +1,23 @@
+[ws]
+
+3.149.254.41
+
+
+
+[db]
+
+44.202.223.159
+
+
+
+[ws:vars]
+
+ansible_user = ec2-user
+
+
+
+
+
+[db:vars]
+
+ansible_user = ubuntu

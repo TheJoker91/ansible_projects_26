@@ -1,0 +1,41 @@
+---
+- hosts: all
+  become: true
+  vars:
+    dd_api_key: "a051942312cda8191df62a021c111ca5"
+    dd_site: "datadoghq.com"
+    dd_env: "dev"
+    dd_hostname: "idriss-server"
+
+  tasks:
+    - name: Install and configure Datadog Agent
+      shell: |
+        curl -L https://install.datadoghq.com/scripts/install_script_agent7.sh | bash
+      
+      environment:
+        DD_API_KEY: "{{ dd_api_key }}"
+        DD_SITE: "{{ dd_site }}"
+        DD_ENV: "{{ dd_env }}"
+        DD_HOSTNAME: "{{ dd_hostname }}"
+
+      args:
+        executable: /bin/bash
+
+    - name: Enable Datadog Agent Service
+      systemd:
+        name: datadog-agent
+        enabled: true
+
+    - name: Start datadog agent service
+      systemd:
+        name: datadog-agent
+        state: started
+
+    - name: Check Datadog Agent Service Status
+      systemd:
+        name: datadog-agent
+      register: datadog_status
+
+    - name: Dispplay Datadog Agent Status
+      debug:
+        var: datadog_status
